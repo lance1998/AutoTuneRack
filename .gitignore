@@ -1,0 +1,54 @@
+# Build directories
+build/
+build_*/
+out_build/
+cmake-build-*/
+
+# IDE files
+.vs/
+.vscode/
+.idea/
+*.user
+*.suo
+*.sln
+*.vcxproj
+*.vcxproj.filters
+*.vcxproj.user
+
+# Compiled Object files
+*.o
+*.obj
+*.a
+*.lib
+
+# Precompiled Headers
+*.gch
+*.pch
+
+# Compiled Dynamic libraries
+*.so
+*.dylib
+*.dll
+
+# Compiled Static libraries
+*.lai
+*.la
+*.lo
+
+# Executables
+*.exe
+*.out
+*.app
+
+# VST3 artifacts (these are built, not source)
+*_artefacts/
+
+# JUCE generated files
+JuceLibraryCode/
+
+# OS files
+Thumbs.db
+.DS_Store
+
+# Logs
+*.log
