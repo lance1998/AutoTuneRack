@@ -7,7 +7,7 @@ void PitchDetector::prepare(double sr, int maxBlock) {
 
     // YIN 缓冲区大小为 blockSize/2
     int yinSize = maxBlock / 2;
-    yinBuffer.assign(yinSize, 0.0f);
+    yinBuffer.assign(static_cast<size_t>(yinSize), 0.0f);
 
     // 默认频率范围覆盖人声
     setFrequencyRange(70.0f, 1000.0f);
@@ -44,7 +44,7 @@ float PitchDetector::detectPitch(const float* samples, int numSamples) {
             float delta = samples[j] - samples[j + tau];
             sum += delta * delta;
         }
-        yinBuffer[tau] = sum;
+        yinBuffer[static_cast<size_t>(tau)] = sum;
     }
 
     // ── Step 2: 累积均值归一化差分函数 (CMNDF) ──────────────
@@ -53,11 +53,11 @@ float PitchDetector::detectPitch(const float* samples, int numSamples) {
     yinBuffer[0] = 1.0f;
     float runningSum = 0.0f;
     for (int tau = 1; tau < tauLimit; ++tau) {
-        runningSum += yinBuffer[tau];
-        if (runningSum == 0.0f) {
-            yinBuffer[tau] = 1.0f;
+        runningSum += yinBuffer[static_cast<size_t>(tau)];
+        if (runningSum <= 0.0001f) {
+            yinBuffer[static_cast<size_t>(tau)] = 1.0f;
         } else {
-            yinBuffer[tau] = yinBuffer[tau] * tau / runningSum;
+            yinBuffer[static_cast<size_t>(tau)] = yinBuffer[static_cast<size_t>(tau)] * tau / runningSum;
         }
     }
 
@@ -65,9 +65,9 @@ float PitchDetector::detectPitch(const float* samples, int numSamples) {
     // 找第一个低于阈值的 τ，然后继续到局部最小值
     int bestTau = -1;
     for (int tau = minTau; tau < tauLimit; ++tau) {
-        if (yinBuffer[tau] < threshold) {
+        if (yinBuffer[static_cast<size_t>(tau)] < threshold) {
             // 继续下降到局部最小值
-            while (tau + 1 < tauLimit && yinBuffer[tau + 1] < yinBuffer[tau])
+            while (tau + 1 < tauLimit && yinBuffer[static_cast<size_t>(tau + 1)] < yinBuffer[static_cast<size_t>(tau)])
                 ++tau;
             bestTau = tau;
             break;
@@ -78,8 +78,8 @@ float PitchDetector::detectPitch(const float* samples, int numSamples) {
     if (bestTau < 0) {
         float minVal = 1.0f;
         for (int tau = minTau; tau < tauLimit; ++tau) {
-            if (yinBuffer[tau] < minVal) {
-                minVal = yinBuffer[tau];
+            if (yinBuffer[static_cast<size_t>(tau)] < minVal) {
+                minVal = yinBuffer[static_cast<size_t>(tau)];
                 bestTau = tau;
             }
         }
@@ -105,9 +105,9 @@ float PitchDetector::parabolicInterpolation(int tau) const {
 
     // 三点抛物线拟合: f(x) = a*x² + b*x + c
     // 在 x = -1, 0, 1 处取值 s0, s1, s2
-    float s0 = yinBuffer[tau - 1];
-    float s1 = yinBuffer[tau];
-    float s2 = yinBuffer[tau + 1];
+    float s0 = yinBuffer[static_cast<size_t>(tau - 1)];
+    float s1 = yinBuffer[static_cast<size_t>(tau)];
+    float s2 = yinBuffer[static_cast<size_t>(tau + 1)];
 
     // 极值点: x = (s0 - s2) / (2 * (s0 - 2*s1 + s2))
     float denom = 2.0f * (s0 - 2.0f * s1 + s2);

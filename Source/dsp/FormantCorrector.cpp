@@ -5,11 +5,11 @@
 void FormantCorrector::prepare(double sr, int /*maxBlock*/) {
     sampleRate = sr;
 
-    lpcCoeffs.assign(lpcOrder + 1, 0.0f);
-    autocorr.assign(lpcOrder + 1, 0.0f);
-    refCoeffs.assign(lpcOrder + 1, 0.0f);
-    analysisState.assign(lpcOrder, 0.0f);
-    synthesisState.assign(lpcOrder, 0.0f);
+    lpcCoeffs.assign(static_cast<size_t>(lpcOrder + 1), 0.0f);
+    autocorr.assign(static_cast<size_t>(lpcOrder + 1), 0.0f);
+    refCoeffs.assign(static_cast<size_t>(lpcOrder + 1), 0.0f);
+    analysisState.assign(static_cast<size_t>(lpcOrder), 0.0f);
+    synthesisState.assign(static_cast<size_t>(lpcOrder), 0.0f);
 
     lpcCoeffs[0] = 1.0f;
 }
@@ -20,7 +20,7 @@ void FormantCorrector::computeAutocorrelation(const float* input, int numSamples
         float sum = 0.0f;
         for (int n = 0; n < numSamples - k; ++n)
             sum += input[n] * input[n + k];
-        autocorr[k] = sum;
+        autocorr[static_cast<size_t>(k)] = sum;
     }
 }
 
@@ -39,25 +39,25 @@ void FormantCorrector::levinsonDurbin() {
     // 初始化
     lpcCoeffs[0] = 1.0f;
     for (int i = 1; i <= lpcOrder; ++i)
-        lpcCoeffs[i] = 0.0f;
+        lpcCoeffs[static_cast<size_t>(i)] = 0.0f;
 
     for (int i = 1; i <= lpcOrder; ++i) {
         // 计算反射系数 k[i]
-        float acc = autocorr[i];
+        float acc = autocorr[static_cast<size_t>(i)];
         for (int j = 1; j < i; ++j)
-            acc -= lpcCoeffs[j] * autocorr[i - j];
+            acc -= lpcCoeffs[static_cast<size_t>(j)] * autocorr[static_cast<size_t>(i - j)];
 
         float k = acc / error;
 
         // 限制反射系数（稳定性保证）
         k = std::clamp(k, -0.999f, 0.999f);
-        refCoeffs[i] = k;
+        refCoeffs[static_cast<size_t>(i)] = k;
 
         // 更新 LPC 系数（递归）
-        lpcCoeffs[i] = k;
+        lpcCoeffs[static_cast<size_t>(i)] = k;
         for (int j = 1; j < i; ++j) {
             // 保存旧值（因为需要同时更新）
-            lpcCoeffs[j] -= k * lpcCoeffs[i - j];
+            lpcCoeffs[static_cast<size_t>(j)] -= k * lpcCoeffs[static_cast<size_t>(i - j)];
         }
 
         // 更新误差
@@ -72,9 +72,9 @@ void FormantCorrector::inverseFilter(const float* input, float* output, int numS
         float acc = input[n];
         for (int k = 1; k <= lpcOrder; ++k) {
             if (n - k >= 0)
-                acc -= lpcCoeffs[k] * input[n - k];
+                acc -= lpcCoeffs[static_cast<size_t>(k)] * input[n - k];
             else
-                acc -= lpcCoeffs[k] * analysisState[lpcOrder + (n - k)];
+                acc -= lpcCoeffs[static_cast<size_t>(k)] * analysisState[static_cast<size_t>(lpcOrder + (n - k))];
         }
         output[n] = acc;
     }
@@ -83,7 +83,7 @@ void FormantCorrector::inverseFilter(const float* input, float* output, int numS
     for (int k = 1; k <= lpcOrder; ++k) {
         int srcIdx = numSamples - k;
         int dstIdx = lpcOrder - k;
-        analysisState[dstIdx] = (srcIdx >= 0) ? input[srcIdx] : 0.0f;
+        analysisState[static_cast<size_t>(dstIdx)] = (srcIdx >= 0) ? input[srcIdx] : 0.0f;
     }
 }
 
@@ -94,9 +94,9 @@ void FormantCorrector::synthesisFilter(float* input, int numSamples) {
         float acc = input[n];
         for (int k = 1; k <= lpcOrder; ++k) {
             if (n - k >= 0)
-                acc += lpcCoeffs[k] * input[n - k];
+                acc += lpcCoeffs[static_cast<size_t>(k)] * input[n - k];
             else
-                acc += lpcCoeffs[k] * synthesisState[lpcOrder + (n - k)];
+                acc += lpcCoeffs[static_cast<size_t>(k)] * synthesisState[static_cast<size_t>(lpcOrder + (n - k))];
         }
         input[n] = acc;
     }
@@ -105,7 +105,7 @@ void FormantCorrector::synthesisFilter(float* input, int numSamples) {
     for (int k = 1; k <= lpcOrder; ++k) {
         int srcIdx = numSamples - k;
         int dstIdx = lpcOrder - k;
-        synthesisState[dstIdx] = (srcIdx >= 0) ? input[srcIdx] : 0.0f;
+        synthesisState[static_cast<size_t>(dstIdx)] = (srcIdx >= 0) ? input[srcIdx] : 0.0f;
     }
 }
 

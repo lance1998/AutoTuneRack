@@ -1,6 +1,7 @@
 #pragma once
 
 #include <array>
+#include <cstddef>
 
 /**
  * 音阶映射器
@@ -29,7 +30,7 @@ public:
     int getNearestScaleNote(float frequency) const;
 
     /** 音阶中是否包含某个音级 (0-11) */
-    bool isNoteInScale(int noteClass) const { return scaleNotes[noteClass]; }
+    bool isNoteInScale(int noteClass) const { return scaleNotes[static_cast<size_t>(noteClass)]; }
 
 private:
     std::array<bool, 12> scaleNotes{};

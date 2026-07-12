@@ -53,7 +53,7 @@ void ScaleMapper::buildScale(int scaleType) {
         int interval = scaleIntervals[scaleType][i];
         if (interval < 0) break;
         int note = (currentKey + interval) % 12;
-        scaleNotes[note] = true;
+        scaleNotes[static_cast<size_t>(note)] = true;
     }
 }
 
@@ -71,7 +71,7 @@ int ScaleMapper::getNearestScaleNote(float frequency) const {
     int noteClass = ((midiRounded % 12) + 12) % 12;
 
     // 如果当前音符已在音阶中，直接返回
-    if (scaleNotes[noteClass])
+    if (scaleNotes[static_cast<size_t>(noteClass)])
         return midiRounded;
 
     // 向上下搜索最近的音阶音符
@@ -82,7 +82,7 @@ int ScaleMapper::getNearestScaleNote(float frequency) const {
         int offset = dir;
         while (offset <= 6 && offset >= -6) {
             int candidateClass = ((noteClass + offset) % 12 + 12) % 12;
-            if (scaleNotes[candidateClass]) {
+            if (scaleNotes[static_cast<size_t>(candidateClass)]) {
                 if (std::abs(offset) < bestDist) {
                     bestDist  = std::abs(offset);
                     bestNote  = midiRounded + offset;

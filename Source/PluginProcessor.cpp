@@ -15,9 +15,9 @@ void AutoTuneRackProcessor::prepareToPlay(double sampleRate, int samplesPerBlock
 
     // 初始化旁路延迟线
     const int numChannels = getTotalNumOutputChannels();
-    bypassDelayLines.resize(numChannels);
+    bypassDelayLines.resize(static_cast<size_t>(numChannels));
     for (auto& line : bypassDelayLines) {
-        line.assign(latency, 0.0f);
+        line.assign(static_cast<size_t>(latency), 0.0f);
     }
     delayWriteIndex = 0;
 }
@@ -40,12 +40,12 @@ void AutoTuneRackProcessor::processBlockBypassed(juce::AudioBuffer<float>& buffe
 
     for (int ch = 0; ch < numChannels; ++ch) {
         float* data = buffer.getWritePointer(ch);
-        auto& delayLine = bypassDelayLines[ch];
+        auto& delayLine = bypassDelayLines[static_cast<size_t>(ch)];
 
         for (int i = 0; i < numSamples; ++i) {
             const float input = data[i];
-            data[i] = delayLine[delayWriteIndex];
-            delayLine[delayWriteIndex] = input;
+            data[i] = delayLine[static_cast<size_t>(delayWriteIndex)];
+            delayLine[static_cast<size_t>(delayWriteIndex)] = input;
             delayWriteIndex = (delayWriteIndex + 1) % latency;
         }
     }
