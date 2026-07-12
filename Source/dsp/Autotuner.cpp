@@ -12,10 +12,10 @@ void Autotuner::prepare(double sr, int maxBlockSize) {
     scaleMapper.setScale(static_cast<int>(Params::Major), 0);
 
     // 预分配临时缓冲区
-    monoBuffer.assign(maxBlockSize, 0.0f);
-    residualBuffer.assign(maxBlockSize, 0.0f);
-    processedBuffer.assign(maxBlockSize, 0.0f);
-    dryBuffer.assign(maxBlockSize, 0.0f);
+    monoBuffer.assign(static_cast<size_t>(maxBlockSize), 0.0f);
+    residualBuffer.assign(static_cast<size_t>(maxBlockSize), 0.0f);
+    processedBuffer.assign(static_cast<size_t>(maxBlockSize), 0.0f);
+    dryBuffer.assign(static_cast<size_t>(maxBlockSize), 0.0f);
 
     smoothedTargetFreq.store(0.0f, std::memory_order_release);
     detectedPitch.store(0.0f, std::memory_order_release);
@@ -111,7 +111,7 @@ void Autotuner::process(juce::AudioBuffer<float>& buffer) {
 
         // ── 5. Dry/Wet 混合 ──────────────────────────────────
         for (int i = 0; i < numSamples; ++i) {
-            channelData[i] = dryBuffer[i] * (1.0f - dryWetLocal) + channelData[i] * dryWetLocal;
+            channelData[i] = dryBuffer[static_cast<size_t>(i)] * (1.0f - dryWetLocal) + channelData[i] * dryWetLocal;
         }
     }
 

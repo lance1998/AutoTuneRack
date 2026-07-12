@@ -6,10 +6,10 @@ void PsolaPitchShifter::prepare(double sr, int /*maxBlock*/) {
     ringSize   = kMaxPeriod * 4;
     windowSize = kMaxPeriod * 2;
 
-    inputRing.assign(ringSize, 0.0f);
-    outputRing.assign(ringSize, 0.0f);
-    windowSum.assign(ringSize, 0.0f);
-    frame.assign(windowSize, 0.0f);
+    inputRing.assign(static_cast<size_t>(ringSize), 0.0f);
+    outputRing.assign(static_cast<size_t>(ringSize), 0.0f);
+    windowSum.assign(static_cast<size_t>(ringSize), 0.0f);
+    frame.assign(static_cast<size_t>(windowSize), 0.0f);
 
     generateHannWindow(windowSize);
 
@@ -25,9 +25,9 @@ void PsolaPitchShifter::prepare(double sr, int /*maxBlock*/) {
 }
 
 void PsolaPitchShifter::generateHannWindow(int size) {
-    hannWindow.assign(size, 0.0f);
+    hannWindow.assign(static_cast<size_t>(size), 0.0f);
     for (int i = 0; i < size; ++i)
-        hannWindow[i] = 0.5f * (1.0f - std::cos(2.0f * 3.14159265358979f * i / (size - 1)));
+        hannWindow[static_cast<size_t>(i)] = 0.5f * (1.0f - std::cos(2.0f * 3.14159265358979f * i / (size - 1)));
 }
 
 void PsolaPitchShifter::process(const float* input, float* output, int numSamples,
@@ -36,7 +36,7 @@ void PsolaPitchShifter::process(const float* input, float* output, int numSample
     for (int i = 0; i < numSamples; ++i) {
         int idx = static_cast<int>((inWriteIdx + i) % ringSize);
         if (idx < 0) idx += ringSize;
-        inputRing[idx] = input[i];
+        inputRing[static_cast<size_t>(idx)] = input[i];
     }
     inWriteIdx += numSamples;
 
@@ -88,19 +88,19 @@ void PsolaPitchShifter::process(const float* input, float* output, int numSample
         int idx = static_cast<int>(pos % ringSize);
         if (idx < 0) idx += ringSize;
 
-        float sum = windowSum[idx];
+        float sum = windowSum[static_cast<size_t>(idx)];
 
         if (sum > 0.001f) {
-            output[i] = outputRing[idx] / sum;
+            output[i] = outputRing[static_cast<size_t>(idx)] / sum;
         } else {
             long inPos = pos - kMaxPeriod;
             int inIdx = static_cast<int>(inPos % ringSize);
             if (inIdx < 0) inIdx += ringSize;
-            output[i] = inputRing[inIdx];
+            output[i] = inputRing[static_cast<size_t>(inIdx)];
         }
 
-        outputRing[idx] = 0.0f;
-        windowSum[idx]  = 0.0f;
+        outputRing[static_cast<size_t>(idx)] = 0.0f;
+        windowSum[static_cast<size_t>(idx)]  = 0.0f;
     }
     outReadIdx += numSamples;
 
@@ -121,7 +121,7 @@ void PsolaPitchShifter::doPsolaStep(float /*inPeriod*/, float /*outPeriod*/) {
         long srcIdx = analysisIdx - halfWin + i;
         // 处理负索引
         while (srcIdx < 0) srcIdx += ringSize;
-        frame[i] = inputRing[static_cast<int>(srcIdx % ringSize)] * hannWindow[i];
+        frame[static_cast<size_t>(i)] = inputRing[static_cast<size_t>(srcIdx % ringSize)] * hannWindow[static_cast<size_t>(i)];
     }
 
     // ── 合成：overlap-add 到 outputRing ──────────────────────
@@ -129,7 +129,7 @@ void PsolaPitchShifter::doPsolaStep(float /*inPeriod*/, float /*outPeriod*/) {
         long dstIdx = synthesisIdx - halfWin + i;
         while (dstIdx < 0) dstIdx += ringSize;
         int ringIdx = static_cast<int>(dstIdx % ringSize);
-        outputRing[ringIdx] += frame[i];
-        windowSum[ringIdx]  += hannWindow[i];
+        outputRing[static_cast<size_t>(ringIdx)] += frame[static_cast<size_t>(i)];
+        windowSum[static_cast<size_t>(ringIdx)]  += hannWindow[static_cast<size_t>(i)];
     }
 }

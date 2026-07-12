@@ -36,7 +36,9 @@ target_sources(AutoTuneRack PRIVATE
 target_include_directories(AutoTuneRack PRIVATE Source)
 
 # ── 编译选项 ───────────────────────────────────────────────────────────────
-target_compile_options(AutoTuneRack PRIVATE /utf-8)
+if(MSVC)
+    target_compile_options(AutoTuneRack PRIVATE /utf-8)
+endif()
 
 target_compile_definitions(AutoTuneRack PUBLIC
     JUCE_WEB_BROWSER=0
